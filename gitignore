@@ -1,0 +1,5 @@
+node_modules/
+dist/
+NovaAI-win32-x64/
+klucz*
+modele.txt
