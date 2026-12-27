@@ -1,0 +1,50 @@
+{
+  "name": "ai-minecraft-bot",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "mineflayer": "^4.0.0",
+    "mineflayer-pathfinder": "^2.4.0",
+    "vec3": "^0.1.8"
+  },
+  "devDependencies": {
+    "electron": "45.7.0"
+  },
+  "build": {
+    "appId": "pl.novaai.bot",
+    "productName": "NovaAI - minecraft bot",
+    "asar": false,
+    "files": [
+      "**/*",
+      "!klucz*",
+      "!modele*",
+      "!*.bat",
+      "!NovaAI-win32-x64/**",
+      "!**/minecraft-data/minecraft-data/data/bedrock/[0-9]*/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "artifactName": "NovaAI-Setup.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerSidebar": "installerSidebar.bmp",
+      "installerHeader": "installerHeader.bmp",
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico"
+    },
+    "electronLanguages": [
+      "pl",
+      "en-US"
+    ],
+    "compression": "maximum"
+  },
+  "description": "Bot do Minecrafta"
+}

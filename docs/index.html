@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaAI – bot do Minecrafta</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#16181d;color:#e8eaed;font:16px/1.6 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:48px 20px}
+h1,h2,.btn{font-family:'Pixelify Sans',system-ui,sans-serif}
+header{text-align:center}
+h1{font-size:clamp(48px,12vw,84px);color:#8fd167;line-height:1.1}
+h2{font-size:28px;margin:48px 0 14px}
+p,li{color:#b7bdc9}
+.btn{display:inline-block;margin:24px 0 8px;padding:14px 32px;font-size:24px;color:#fff;background:#3f7f2a;border-bottom:5px solid #28541b;border-radius:8px;text-decoration:none}
+.btn:hover{background:#4c9933}
+a{color:#8fd167}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.cards div{background:#1f2229;border:1px solid #2f333d;border-radius:10px;padding:16px}
+.cards b{display:block}
+ol{padding-left:22px}
+footer{margin-top:56px;font-size:13px;color:#8a909c;border-top:1px solid #2f333d;padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg width="112" height="112" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="Ikona robota NovaAI">
+      <path fill="#8fd167" d="M7 0h2v3H7z"/><path fill="#5fa83a" d="M1 3h14v13H1z"/><path fill="#8fd167" d="M1 3h14v2H1z"/>
+      <path fill="#111318" d="M3 6h10v5H3zM5 12h6v2H5z"/><path fill="#8fd167" d="M4 7h2v3H4zM10 7h2v3h-2z"/>
+    </svg>
+    <h1>NovaAI</h1>
+    <p>Darmowy bot do Minecraft Java Edition z pilotem i opcjonalnym AI.</p>
+    <a class="btn" id="download" href="https://github.com/SourceMeteor/nova-ai/releases/latest/download/NovaAI-Setup.exe">Pobierz dla Windows</a>
+    <p><a id="source" href="https://github.com/SourceMeteor/nova-ai">Kod źródłowy na GitHubie</a></p>
+  </header>
+
+  <h2>Co potrafi</h2>
+  <div class="cards">
+    <div><b>Zbieranie i crafting</b><p>Kopie surowce, robi narzędzia i zbroję.</p></div>
+    <div><b>Budowanie</b><p>Stawia prosty domek 5×5.</p></div>
+    <div><b>Walka</b><p>Broni się przed mobami i ma tryb duelu.</p></div>
+    <div><b>Sterowanie</b><p>Komendy na czacie, pilot w programie lub AI z Twoim kluczem.</p></div>
+  </div>
+
+  <h2>Jak zacząć</h2>
+  <ol>
+    <li>Pobierz i uruchom <b>NovaAI-Setup.exe</b>.</li>
+    <li>W Minecrafcie otwórz świat dla sieci LAN.</li>
+    <li>W programie wpisz port i swój nick, potem kliknij „Dołącz do gry”.</li>
+  </ol>
+
+  <h2>Warto wiedzieć</h2>
+  <p>Projekt jest w trakcie tworzenia: może mieć błędy i nie przechodzi jeszcze całej gry. Windows może ostrzec o nieznanym wydawcy, bo instalator nie jest podpisany. Bot nie loguje się na konto Microsoft, więc na serwerze potrzebuje <code>online-mode=false</code>. Używaj go tylko tam, gdzie boty są dozwolone.</p>
+
+  <footer>Licencja MIT. Projekt nie jest powiązany z Mojang ani Microsoft.</footer>
+</main>
+<script>
+// Na GitHub Pages adres repozytorium wykrywa się sam.
+// Przy innym hostingu wpisz go tutaj, np. 'https://github.com/nick/NovaAI'
+let repo = 'https://github.com/SourceMeteor/nova-ai'
+if (!repo && location.hostname.endsWith('.github.io')) {
+  const user = location.hostname.split('.')[0]
+  const name = location.pathname.split('/')[1] || location.hostname
+  repo = `https://github.com/${user}/${name}`
+}
+if (repo) {
+  document.getElementById('download').href = repo + '/releases/latest/download/NovaAI-Setup.exe'
+  document.getElementById('source').href = repo
+}
+</script>
+</body>
+</html>

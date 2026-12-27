@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>NovaAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{height:100vh;display:flex;flex-direction:column;overflow:hidden;color:#e8eaed;font:14px system-ui,sans-serif;background:#16181d;user-select:none}
+header{-webkit-app-region:drag;height:38px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 14px;background:#1f2229;border-bottom:2px solid #5fa83a;font:700 17px 'Pixelify Sans',system-ui}
+header div{-webkit-app-region:no-drag;display:flex;gap:4px}
+button{font:inherit;color:#e8eaed;background:#2d313b;border:1px solid #3d424f;border-radius:6px;padding:7px 10px;cursor:pointer}
+button:hover{background:#3a3f4c}
+button:active,button.held{background:#5fa83a}
+button:focus-visible,input:focus-visible{outline:2px solid #8fd167}
+header button{width:32px;height:26px;padding:0;border:0;background:transparent}
+.red{background:#8f3434}.green{background:#3f7f2a}
+header .red:hover{background:#b23b3b}
+[hidden]{display:none!important}
+.panel{background:#1f2229;border:1px solid #2f333d;border-radius:10px;padding:12px}
+input{width:100%;font:inherit;color:#e8eaed;background:#111318;border:1px solid #3d424f;border-radius:6px;padding:8px;user-select:text}
+#setup{margin:auto;width:380px;max-height:calc(100% - 20px);overflow:auto;display:grid;gap:8px}
+h1{text-align:center;font:700 34px 'Pixelify Sans',system-ui;color:#8fd167}
+label{display:grid;gap:3px;color:#a5abb8}
+#game{flex:1;min-height:0;display:grid;grid-template-columns:230px 1fr 220px;gap:10px;padding:10px}
+section{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}
+.icons{font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#hot{grid-template-columns:repeat(3,1fr)}
+.slot{aspect-ratio:1;background:#111318;border:1px solid #343945;border-radius:5px;font-size:10px;padding:3px;overflow:hidden;overflow-wrap:anywhere}
+.slot b{display:block;font-size:12px;color:#f0c35a}
+.slot.sel{border:2px solid #8fd167}
+#log{flex:1;overflow:auto;background:#111318;border:1px solid #2f333d;border-radius:10px;padding:10px;white-space:pre-wrap;user-select:text}
+form.row{display:flex;gap:6px}
+#remote{background:#1f2229;border:1px solid #2f333d;border-radius:22px;padding:14px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.pad button{min-height:38px;padding:2px}
+.cmds{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.cmds button{font-size:12px;padding:6px 2px}
+</style>
+</head>
+<body>
+<header><span>⛏ NovaAI</span><div>
+  <button data-win="min" title="Minimalizuj">_</button><button data-win="max" title="Powiększ">□</button><button class="red" data-win="close" title="Zamknij">X</button>
+</div></header>
+<form id="setup" class="panel">
+  <h1>NovaAI</h1>
+  <label>Adres serwera<input name="host" value="localhost" required></label>
+  <label>Port<input name="port" value="25565" required></label>
+  <label>Twój nick<input name="owner" required></label>
+  <label>Nazwa bota<input name="botName" value="NovaAI" pattern="\w{3,16}" required></label>
+  <label>Wersja (puste = wykryj)<input name="version"></label>
+  <label>Klucz AI (puste = bez zmian)<input name="key" type="password"></label>
+  <button class="green">Dołącz do gry</button>
+</form>
+<div id="game" hidden>
+  <section class="panel">
+    <div class="icons" id="hp"></div><div class="icons" id="food"></div>
+    <div id="pos">Łączenie…</div>
+    <div>Ekwipunek</div><div class="grid" id="inv"></div>
+    <button class="red" id="leave">Rozłącz bota</button>
+  </section>
+  <section>
+    <div id="log"></div>
+    <form class="row" id="say"><input id="line" placeholder="kop oak_log 10 albo wiadomość"><button>Wyślij</button></form>
+  </section>
+  <section id="remote">
+    <button class="red" data-cmd="stop">⏻ Stop</button>
+    <div>Ruch (WASD)</div>
+    <div class="pad">
+      <button data-hold="sneak">Kucaj</button><button data-hold="forward">▲</button><button data-hold="jump">Skok</button>
+      <button data-hold="left">◀</button><button data-hold="back">▼</button><button data-hold="right">▶</button>
+    </div>
+    <div>Kamera i ręka</div>
+    <div class="pad">
+      <button data-tap="attack">Bij</button><button data-tap="lookup">↑</button><button data-tap="use">Użyj</button>
+      <button data-tap="lookleft">↶</button><button data-tap="lookdown">↓</button><button data-tap="lookright">↷</button>
+    </div>
+    <div>Pasek (1–9)</div><div class="grid" id="hot"></div>
+    <div>Kanały</div><div class="cmds" id="cmds"></div>
+  </section>
+</div>
+<script>
+const $ = id => document.getElementById(id)
+const all = s => document.querySelectorAll(s)
+const setup = $('setup')
+for (const el of setup.querySelectorAll('input:not([type=password])')) {
+  try { el.value = localStorage.getItem(el.name) ?? el.value } catch {}
+}
+function log (text) {
+  const div = document.createElement('div')
+  div.textContent = text
+  $('log').append(div)
+  while ($('log').children.length > 300) $('log').firstChild.remove()
+  $('log').scrollTop = $('log').scrollHeight
+}
+const send = line => api.send('line', line)
+function slot (item) {
+  const el = document.createElement('div')
+  el.className = 'slot'
+  if (item) {
+    const n = document.createElement('b')
+    n.textContent = item.count
+    el.append(n, item.name.replace(/_/g, ' '))
+    el.title = item.name
+  }
+  return el
+}
+function show ({ hp = 0, food = 0, pos, inv = [], hotbar = [], slot: selected = 0 }) {
+  const icons = (v, ch) => ch.repeat(Math.ceil(v / 2)) + '▫'.repeat(10 - Math.ceil(v / 2))
+  $('hp').textContent = icons(hp, '❤️')
+  $('food').textContent = icons(food, '🍗')
+  $('pos').textContent = pos ? `X ${pos.x}  Y ${pos.y}  Z ${pos.z}` : 'Łączenie…'
+  $('inv').replaceChildren(...Array.from({ length: Math.max(20, inv.length) }, (_, i) => slot(inv[i])))
+  $('hot').replaceChildren(...Array.from({ length: 9 }, (_, i) => {
+    const el = slot(hotbar[i])
+    if (i === selected) el.classList.add('sel')
+    el.onclick = () => send('@ctl slot ' + i)
+    return el
+  }))
+}
+// pilot: przytrzymanie = ruch
+const held = new Set()
+function hold (action, on) {
+  if (on === held.has(action)) return
+  held[on ? 'add' : 'delete'](action)
+  document.querySelector(`[data-hold="${action}"]`).classList.toggle('held', on)
+  send(`@ctl ${action} ${on ? 1 : 0}`)
+}
+const release = () => [...held].forEach(a => hold(a, false))
+all('[data-hold]').forEach(b => { b.onpointerdown = () => hold(b.dataset.hold, true) })
+addEventListener('pointerup', release)
+addEventListener('pointercancel', release)
+addEventListener('blur', release)
+const keys = { KeyW: 'forward', KeyS: 'back', KeyA: 'left', KeyD: 'right', Space: 'jump', ShiftLeft: 'sneak' }
+for (const type of ['keydown', 'keyup']) {
+  addEventListener(type, e => {
+    if ($('game').hidden || e.target.tagName === 'INPUT') return
+    if (keys[e.code]) { e.preventDefault(); hold(keys[e.code], type === 'keydown') }
+    if (type === 'keydown' && /^Digit[1-9]$/.test(e.code)) send('@ctl slot ' + (e.code.slice(5) - 1))
+  })
+}
+all('[data-tap]').forEach(b => { b.onclick = () => send(`@ctl ${b.dataset.tap} 1`) })
+all('[data-win]').forEach(b => { b.onclick = () => api.send('win', b.dataset.win) })
+for (const [label, cmd] of [['Chodź', 'chodz'], ['Śledź', 'sledz'], ['Etapy', 'przejdz'], ['Dom', 'dom'], ['Jedzenie', 'jedzenie'], ['Zbroja', 'zbroja'], ['Diamenty', 'diamenty'], ['Broń', 'bron'], ['Śpij', 'spij'], ['Wyjdź', 'wyjdz'], ['Duel', 'duel'], ['Odłóż', 'odloz'], ['Myśl sam', 'wlasnemyslenie']]) {
+  const b = document.createElement('button')
+  b.textContent = label
+  b.dataset.cmd = cmd
+  $('cmds').append(b)
+}
+all('[data-cmd]').forEach(b => { b.onclick = () => { send(b.dataset.cmd); log('> ' + b.dataset.cmd) } })
+setup.onsubmit = e => {
+  e.preventDefault()
+  const data = Object.fromEntries(new FormData(setup))
+  for (const [k, v] of Object.entries(data)) {
+    if (k !== 'key') try { localStorage.setItem(k, v) } catch {}
+  }
+  setup.hidden = true; $('game').hidden = false
+  $('log').replaceChildren(); show({})
+  api.send('start', data)
+}
+$('say').onsubmit = e => {
+  e.preventDefault()
+  const text = $('line').value.trim()
+  if (text) { send(text); log('> ' + text) }
+  $('line').value = ''
+}
+$('leave').onclick = () => api.send('quit-bot')
+api.onBot(({ type, data }) => {
+  if (type === 'log') log(data)
+  if (type === 'status') show(data)
+  if (type === 'closed') { held.clear(); $('game').hidden = true; setup.hidden = false }
+})
+</script>
+</body>
+</html>
