@@ -4,7 +4,7 @@ Bot do Minecraft Java Edition (Mineflayer + Electron). Zbiera surowce, robi narz
 
 > Projekt w trakcie tworzenia. Nie przechodzi jeszcze całej gry i może mieć błędy.
 
-## index.html który nie jest w folderze /docs nie zadziała bo to jest część programu program można też pobrać na novamcbot.github.io/nova-ai/docs
+## index.html który nie jest w folderze /docs nie zadziała bo to jest część programu program można też pobrać na novabotmc.github.io/nova-ai/docs
 ## Uruchomienie
 1. Zainstaluj Node.js 22 lub nowszy.
 2. Uruchom `start.bat` (Windows). Instalator: `build.bat`.
